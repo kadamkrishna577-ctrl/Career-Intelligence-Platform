@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+langgraph
+psycopg[binary]
+pydantic>=2
+pypdf
+python-multipart
+typing-extensions
+pwdlib[argon2]
