@@ -1,0 +1,22 @@
+{
+  "Python": ["python"],
+  "SQL": ["sql"],
+  "PostgreSQL": ["postgresql", "postgres"],
+  "MySQL": ["mysql"],
+  "FastAPI": ["fastapi"],
+  "Django": ["django"],
+  "Flask": ["flask"],
+  "JavaScript": ["javascript"],
+  "TypeScript": ["typescript"],
+  "React": ["react", "react.js", "reactjs"],
+  "Node.js": ["node.js", "nodejs"],
+  "Docker": ["docker"],
+  "Kubernetes": ["kubernetes", "k8s"],
+  "Git": ["git"],
+  "AWS": ["aws", "amazon web services"],
+  "LangGraph": ["langgraph"],
+  "LangChain": ["langchain"],
+  "Java": ["java"],
+  "C++": ["c++"],
+  "C#": ["c#"]
+}

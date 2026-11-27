@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: career_intelligence
+      POSTGRES_USER: career_app
+      POSTGRES_PASSWORD: "${CAREER_DB_PASSWORD:?Set CAREER_DB_PASSWORD in PowerShell}"
+    volumes:
+      - career_db_data:/var/lib/postgresql/data
+      - ./backend/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U career_app -d career_intelligence"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: postgres:16-alpine
+    environment:
+      PGPASSWORD: "${CAREER_DB_PASSWORD:?Set CAREER_DB_PASSWORD in PowerShell}"
+    volumes:
+      - ./backend/sql:/migrations:ro
+    command:
+      - psql
+      - -h
+      - db
+      - -U
+      - career_app
+      - -d
+      - career_intelligence
+      - -v
+      - ON_ERROR_STOP=1
+      - -f
+      - /migrations/005_review_and_report.sql
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: "host=db port=5432 dbname=career_intelligence user=career_app"
+      PGPASSWORD: "${CAREER_DB_PASSWORD:?Set CAREER_DB_PASSWORD in PowerShell}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-}"
+      GEMINI_EMBEDDING_MODEL: "${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}"
+      TAVILY_API_KEY: "${TAVILY_API_KEY:-}"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=3).close()"
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  career_db_data:
